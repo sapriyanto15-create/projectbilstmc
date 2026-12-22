@@ -1,0 +1,130 @@
+CEISACARE — RESEARCH REPLICATION REFERENCE
+============================================================
+Primary notebook : Final_Bilstm_Ceisacare.ipynb
+Research title   : IT HELPDESK SUPPORT TICKET PRIORITY CLASSIFICATION USING FASTTEXT-BILSTM WITH ATTENTION: A CASE STUDY OF CEISACARE
+
+PURPOSE
+-------
+This note is a compact operational reference for researchers who
+intend to rerun the CEISACare ticket-priority classification study.
+The notebook is the authoritative implementation. Verify all paths,
+outputs, package versions, and results in the actual runtime.
+
+1. INPUT DATA
+-------------
+Expected CSV columns:
+  - NOMOR TIKET
+  - URAIAN TIKET       (required text field)
+  - KATEGORI TIKET
+  - WAKTU REKAM
+
+Step 02 supports Google Colab upload. For local Jupyter, set
+CSV_PATH in Step 02. Check delimiter and encoding if loading fails.
+Input data is not included in this documentation package.
+Use only authorized data. Never publish raw ticket descriptions,
+identifiers, credentials, company names, or sensitive derivatives.
+
+2. SOFTWARE / ENVIRONMENT
+-------------------------
+Python 3. Main packages used by the notebook:
+  NumPy, Pandas, Matplotlib, Seaborn, scikit-learn,
+  TensorFlow/Keras, Gensim, XGBoost, and Joblib.
+
+Example installation:
+  python -m pip install numpy pandas matplotlib seaborn scikit-learn tensorflow gensim xgboost joblib
+
+The notebook does not fully pin package versions. Record the actual
+environment, for example:
+  python --version
+  python -m pip freeze > requirements-lock.txt
+
+Also record OS, runtime, CPU/GPU, memory, and CUDA/cuDNN versions
+when relevant. Random seed configured in Step 01: 42.
+
+3. NOTEBOOK EXECUTION ORDER
+---------------------------
+Run all cells in order. Do not skip diagnostic or audit cells.
+
+  STEP 01  Imports and configuration; seed 42; label order:
+           Low, Medium, High.
+  STEP 02  Load CSV dataset.
+  STEP 03  Data quality checks: missing values and duplicates.
+  STEP 04  Exploratory data analysis.
+  STEP 05  HTML normalization and typed entity masking.
+  STEP 06  Text cleaning; creates DESKRIPSI_CLEAN.
+  STEP 07  Rule-based priority labeling.
+  STEP 08  Label validation and grouped stratified split.
+  STEP 09  Tokenization and FastText Skip-Gram embeddings.
+  STEP 10  Three Bi-LSTM + FastText + Attention experiments:
+           BiLSTM A, BiLSTM B, and BiLSTM C.
+  STEP 11  Baselines: Logistic Regression, Multinomial Naive Bayes,
+           Linear SVM (TF-IDF), and XGBoost (TF-IDF + TruncatedSVD).
+  STEP 12  Model comparison and final test evaluation.
+  STEP 13  Confusion matrices and error analysis.
+  STEP 14  Inference efficiency, throughput, model size, and
+           neural-model parameter counts.
+  STEP 15  Paired bootstrap confidence intervals and paired
+           Macro-F1 differences from saved test predictions.
+  STEP 16  Comparison/ablation review of saved Bi-LSTM variants;
+           no model retraining in this step.
+  STEP 17  Final metrics tables and plots.
+  STEP 18  Draft Results & Discussion and threats-to-validity content.
+  STEP 19  Reproducibility and consistency checks.
+  STEP 20  Package available output artifacts into an archive.
+
+4. DATA AND MODELING RULES — IMPORTANT
+-------------------------------------
+- PRIORITY_LABEL is rule-derived (weak labeling), not verified
+  ground truth unless independently reviewed and adjudicated.
+- KATEGORI TIKET is descriptive EDA information only. It must not
+  be used to generate labels or as a model feature.
+- Step 08 targets 80% train, 10% validation, and 10% test using
+  grouped stratified splitting (StratifiedGroupKFold, 10 folds,
+  seed 42). Actual counts may vary with the dataset.
+- FastText is trained on the training corpus. Embedding dimension:
+  300; Skip-Gram configuration is used.
+- Model selection is based on Validation Macro-F1. Keep the Test
+  partition for final evaluation, not hyperparameter tuning.
+- Regex masking can miss patterns or mask legitimate text. Audit
+  masking quality without exposing sensitive examples.
+- Paired bootstrap on fixed predictions does not measure variation
+  from retraining models with different random seeds.
+
+5. OUTPUTS
+----------
+Intermediate artifacts are written under directories such as:
+  /content/CEISACare_Step08_Output
+  /content/CEISACare_Step09_Output
+  /content/CEISACare_Step12_Final_Output
+  /content/CEISACare_Step15_Output
+  /content/CEISACare_Step19_Output
+
+Exact filenames are defined in the notebook cells. Inspect the
+current run's output folders; do not assume every artifact exists.
+Step 20 packages available Step 08–19 outputs and reports missing
+folders. Review the packaging log and ZIP contents.
+
+6. REPLICATION CHECKLIST
+------------------------
+[ ] Obtain authorized input data and document its version/schema.
+[ ] Record row count, encoding, delimiter, and date coverage.
+[ ] Record Python/package versions and hardware/runtime details.
+[ ] Run notebook cells sequentially from Step 01 through Step 20.
+[ ] Document label rules and any human review.
+[ ] Preserve grouped train/validation/test split files.
+[ ] Select models using validation results only.
+[ ] Evaluate the selected model(s) on the test set once for final
+    reporting, following the notebook protocol.
+[ ] Review metrics, plots, errors, audit results, and archive files.
+[ ] Remove sensitive information before sharing any artifacts.
+
+7. REPORTING
+------------
+Report dataset access/version, preprocessing and masking, labeling
+rules, split strategy, seed, package versions, hardware, model
+configurations, selection criteria, test metrics, and limitations.
+Separate newly reproduced results from previously reported results.
+Document every deviation from the notebook. Do not invent missing
+runtime details or claim exact reproducibility without evidence.
+
+END OF REFERENCE
